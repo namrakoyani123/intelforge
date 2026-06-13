@@ -22,6 +22,7 @@ const els = {
   ollamaStatus: document.getElementById("ollama-status"),
   apiStatus: document.getElementById("api-status"),
   scanProgress: document.getElementById("scan-progress"),
+  scanProgressSteps: document.getElementById("scan-progress-steps"),
   riskSummary: document.getElementById("risk-summary"),
   viewTabs: document.getElementById("view-tabs"),
   reportEngineBadge: document.getElementById("report-engine-badge"),
@@ -93,6 +94,50 @@ function riskClass(level) {
   return map[level] || "risk-low";
 }
 
+const SCAN_PROGRESS = {
+  web_scan: [
+    { step: "step1", label: "Subdomain Enum" },
+    { step: "step2", label: "API Discovery" },
+    { step: "step3", label: "Credential Scan" },
+    { step: "done", label: "Complete" },
+  ],
+  domain: [
+    { step: "step1", label: "DNS, WHOIS & SSL" },
+    { step: "step2", label: "Subdomain Enum" },
+    { step: "step3", label: "API & Credential Scan" },
+    { step: "done", label: "Complete" },
+  ],
+  email: [
+    { step: "step1", label: "Email & Security Records" },
+    { step: "step2", label: "Domain Subdomain Enum" },
+    { step: "step3", label: "Exposure Scan" },
+    { step: "done", label: "Complete" },
+  ],
+  username: [
+    { step: "step1", label: "Platform Sweep" },
+    { step: "step2", label: "GET Verification" },
+    { step: "step3", label: "GitHub Deep Dive" },
+    { step: "done", label: "Complete" },
+  ],
+  location: [
+    { step: "step1", label: "Multi-source Geocoding" },
+    { step: "step2", label: "Reverse Lookup" },
+    { step: "step3", label: "Nearby Context" },
+    { step: "done", label: "Complete" },
+  ],
+};
+
+function renderProgressSteps(targetType) {
+  if (!els.scanProgressSteps) return;
+  const steps = SCAN_PROGRESS[targetType] || SCAN_PROGRESS.web_scan;
+  els.scanProgressSteps.innerHTML = steps
+    .map(
+      (entry, index) =>
+        `<div class="progress-step${index === 0 ? " active" : ""}" data-step="${entry.step}">${escapeHtml(entry.label)}</div>`
+    )
+    .join("");
+}
+
 function setScanProgress(activeStep) {
   if (!els.scanProgress) return;
   els.scanProgress.classList.remove("hidden");
@@ -103,19 +148,21 @@ function setScanProgress(activeStep) {
 }
 
 function getStepOrder(step) {
-  return { subdomain: 0, api: 1, cred: 2, done: 3 }[step] ?? 0;
+  return { step1: 0, step2: 1, step3: 2, done: 3 }[step] ?? 0;
 }
 
 function hideScanProgress() {
   els.scanProgress?.classList.add("hidden");
 }
 
-function animateScanProgress(isWebScan) {
-  if (!isWebScan) return null;
-  setScanProgress("subdomain");
+function animateScanProgress(targetType) {
+  const steps = SCAN_PROGRESS[targetType];
+  if (!steps) return null;
+  renderProgressSteps(targetType);
+  setScanProgress("step1");
   const timers = [
-    setTimeout(() => setScanProgress("api"), 4000),
-    setTimeout(() => setScanProgress("cred"), 9000),
+    setTimeout(() => setScanProgress("step2"), 60000),
+    setTimeout(() => setScanProgress("step3"), 120000),
   ];
   return () => {
     timers.forEach(clearTimeout);
@@ -206,7 +253,26 @@ function renderCollectorSummary(result) {
     return `<h4>Breach Check (${d.breach_count || 0})</h4>${rows.length ? renderTable(["Breach", "Date", "Records"], rows) : "<p>No breaches found.</p>"}`;
   }
   if (result.collector === "username_footprint") {
-    return `<h4>Username Footprint</h4><p>Found on ${d.platforms_found || 0}/${d.platforms_checked || 0}: ${escapeHtml((d.found_on || []).join(", "))}</p>`;
+    const github = d.github_deep || {};
+    const repoCount = github.repos?.count ?? 0;
+    return `<h4>Username Footprint</h4>
+      <p>Found on ${d.platforms_found || 0}/${d.platforms_checked || 0}: ${escapeHtml((d.found_on || []).join(", "))}</p>
+      <p class="hint">GET verified: ${d.get_verified_count || 0} · GitHub repos sampled: ${repoCount}</p>`;
+  }
+  if (result.collector === "email_intel") {
+    const sec = d.email_security || {};
+    return `<h4>Email Intel</h4>
+      <p><strong>${escapeHtml(d.email || "")}</strong> · MX: ${d.has_mx ? "Yes" : "No"} · Disposable: ${d.is_disposable ? "Yes" : "No"}</p>
+      <p>SPF: ${sec.has_spf ? "Yes" : "No"} · DMARC: ${sec.has_dmarc ? "Yes" : "No"}</p>`;
+  }
+  if (result.collector === "geo_intel") {
+    const primary = d.primary || {};
+    const coords = d.coordinates || {};
+    return `<h4>Geo Intel</h4>
+      <p><strong>${escapeHtml(primary.display_name || d.query || "—")}</strong></p>
+      <p>Matches: ${d.match_count || 0} · Sources: ${escapeHtml((d.sources_used || []).join(", "))}</p>
+      <p>Coordinates: ${escapeHtml(String(coords.lat || "—"))}, ${escapeHtml(String(coords.lon || "—"))}</p>
+      ${d.timezone?.time_zone ? `<p>Timezone: ${escapeHtml(d.timezone.time_zone)}</p>` : ""}`;
   }
   return `<pre class="collector-body">${escapeHtml(JSON.stringify(d, null, 2))}</pre>`;
 }
@@ -384,8 +450,8 @@ async function loadInvestigation(id) {
 els.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   setLoading(true);
-  const isWebScan = els.targetType.value === "web_scan";
-  const finishProgress = animateScanProgress(isWebScan);
+  const targetType = els.targetType.value;
+  const finishProgress = animateScanProgress(targetType);
 
   try {
     const data = await fetchJSON(`${API}/investigate`, {

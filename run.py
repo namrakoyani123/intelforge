@@ -7,10 +7,9 @@ import uvicorn
 from backend.config import settings
 
 if __name__ == "__main__":
-    # Auto-reload for local dev; disabled on cloud (PORT is set by the host).
-    use_reload = settings.reload or (
-        not os.getenv("PORT") and settings.host in ("127.0.0.1", "localhost")
-    )
+    # Reload spawns extra processes on Windows and can leave stale servers
+    # bound to the port after code changes. Opt in with INTELFORGE_RELOAD=1.
+    use_reload = settings.reload or os.getenv("INTELFORGE_RELOAD") == "1"
     uvicorn.run(
         "backend.main:app",
         host=settings.host,

@@ -57,10 +57,8 @@
         </form>
 
         <div id="scan-progress" class="scan-progress hidden">
-          <div class="progress-step active" data-step="subdomain">Subdomain Enum</div>
-          <div class="progress-step" data-step="api">API Discovery</div>
-          <div class="progress-step" data-step="cred">Credential Scan</div>
-          <div class="progress-step" data-step="done">Complete</div>
+          <p class="scan-wait-hint">Deep scan in progress — wait for 3–4 minutes</p>
+          <div id="scan-progress-steps" class="scan-progress-steps"></div>
         </div>
 
         <div class="quick-demos">
@@ -68,7 +66,7 @@
           <button class="chip" data-type="web_scan" data-target="github.com">Scan github.com</button>
           <button class="chip" data-type="domain" data-target="github.com">github.com</button>
           <button class="chip" data-type="username" data-target="torvalds">torvalds</button>
-          <button class="chip" data-type="location" data-target="Black Hat USA Las Vegas">Las Vegas</button>
+          <button class="chip" data-type="location" data-target="Las Vegas, Nevada, USA">Las Vegas</button>
         </div>
       </section>
 

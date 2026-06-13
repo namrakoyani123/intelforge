@@ -435,6 +435,19 @@ select:focus {
   gap: 0.35rem;
 }
 
+.scan-wait-hint {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--warn, #ffb020);
+  margin: 0 0 0.35rem;
+}
+
+.scan-progress-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .progress-step {
   font-family: var(--mono);
   font-size: 0.75rem;

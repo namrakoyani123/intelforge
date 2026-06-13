@@ -37,6 +37,14 @@ class Settings(BaseSettings):
     scan_cred_hosts: int = 5
     scan_concurrency: int = 10
 
+    # Deep scan settings (domain, email, username, location)
+    username_profile_enrich_limit: int = 12
+    username_batch_size: int = 3
+    username_batch_delay_seconds: float = 3.0
+    geo_max_query_variants: int = 8
+    geo_nearby_queries: int = 8
+    nominatim_delay_seconds: float = 1.1
+
     @model_validator(mode="after")
     def apply_platform_defaults(self) -> "Settings":
         # Cloud hosts (Render, Railway, Fly.io) inject PORT.
