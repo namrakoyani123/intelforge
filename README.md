@@ -2,9 +2,9 @@
 
 **Ethical OSINT Intelligence Suite with Offline AI Analysis**
 
-IntelForge is a Black Hat Zone hackathon project that combines open-source intelligence (OSINT) collection with local AI-powered analysis. Gather public data on domains, usernames, emails, and locations — then generate defensive intelligence reports using **Ollama** running entirely on your machine.
+IntelForge combines open-source intelligence (OSINT) collection with local AI-powered analysis. Gather public data on domains, usernames, emails, and locations — then generate defensive intelligence reports using **Ollama** running entirely on your machine.
 
-**v1.1** adds multi-host API discovery on enumerated subdomains, risk scoring, SSL grading, IP/ASN lookup, breach check (optional HIBP key), report export, Docker support, and an enhanced dashboard.
+Version 1.1 adds multi-host API discovery on enumerated subdomains, risk scoring, SSL grading, IP/ASN lookup, optional breach check, report export, Docker support, and an enhanced dashboard.
 
 > **Ethical use only.** IntelForge is built for defensive security research, education, and authorized analysis. It only queries public data sources and does not perform unauthorized access, exploitation, or malware activities.
 
@@ -38,8 +38,8 @@ IntelForge is a Black Hat Zone hackathon project that combines open-source intel
 
 ## Prerequisites
 
-- **Python 3.11+**
-- **Ollama** (optional but recommended for AI reports): [https://ollama.com](https://ollama.com)
+- Python 3.11 or later
+- Ollama (optional but recommended for full AI reports)
 - Internet connection for OSINT collectors (public APIs only)
 
 ---
@@ -49,7 +49,7 @@ IntelForge is a Black Hat Zone hackathon project that combines open-source intel
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/namrakoyani123/intelforge.git
+git clone <repository-url>
 cd intelforge
 ```
 
@@ -73,69 +73,71 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Set up Ollama (optional — for full AI reports)
+### 4. Set up Ollama (optional)
 
-IntelForge works without Ollama using a built-in local analysis engine. For deeper LLM-powered reports:
+IntelForge works without Ollama using a built-in local analysis engine. For LLM-powered reports, install Ollama and pull a model:
 
 ```bash
-# Install Ollama from https://ollama.com, then:
 ollama pull llama3.2
 ```
 
-> IntelForge defaults to the `llama3.2` model. Override via environment variable:
-> ```bash
-> set INTELFORGE_OLLAMA_MODEL=mistral   # Windows
-> export INTELFORGE_OLLAMA_MODEL=mistral # macOS/Linux
-> ```
+Override the default model via environment variable:
+
+```bash
+set INTELFORGE_OLLAMA_MODEL=mistral   # Windows
+export INTELFORGE_OLLAMA_MODEL=mistral # macOS/Linux
+```
 
 ---
 
 ## Running IntelForge
 
-### Start the server
+Start the server:
 
 ```bash
 python run.py
 ```
 
-The app will be available at: **http://127.0.0.1:8000**
+The dashboard is served on the configured host and port (default: `127.0.0.1:8000`).
 
-### Quick test (API)
+### API examples
 
 ```bash
 # Health check
-curl http://127.0.0.1:8000/api/health
+curl /api/health
 
 # Domain investigation
-curl -X POST http://127.0.0.1:8000/api/investigate \
+curl -X POST /api/investigate \
   -H "Content-Type: application/json" \
-  -d "{\"target\": \"github.com\", \"target_type\": \"domain\"}"
+  -d "{\"target\": \"example.com\", \"target_type\": \"domain\"}"
 
 # Generate AI report (replace ID)
-curl -X POST http://127.0.0.1:8000/api/investigations/1/report \
+curl -X POST /api/investigations/1/report \
   -H "Content-Type: application/json" \
   -d "{}"
 ```
+
+When testing via curl, prefix requests with your server base URL (e.g. `127.0.0.1:8000`).
 
 ---
 
 ## Usage Guide
 
-1. Open **http://127.0.0.1:8000** in your browser.
+1. Open the dashboard in your browser.
 2. Select a **target type** (Web Scanner, Domain, Username, Email, or Location).
 3. Enter your target and click **Launch Investigation**.
 4. Review OSINT collector results in the dashboard.
 5. Click **Generate Report** — uses **Ollama** when installed, otherwise the **built-in local analysis engine**.
 6. Past investigations are saved and accessible from the sidebar.
 
-### Demo targets
+### Example targets
 
 | Type | Example |
 |------|---------|
 | Web Scanner | `example.com` |
-| Domain | `github.com` |
-| Username | `torvalds` |
-| Email | `security@github.com` |
+| Domain | `example.com` |
+| Username | `example_user` |
+| Email | `security@example.com` |
 | Location | `Berlin, Germany` |
 
 ---
@@ -149,13 +151,14 @@ curl -X POST http://127.0.0.1:8000/api/investigations/1/report \
 | `GET` | `/api/investigations` | List past investigations |
 | `GET` | `/api/investigations/{id}` | Get investigation details |
 | `POST` | `/api/investigations/{id}/report` | Generate offline AI report |
+| `GET` | `/api/investigations/{id}/report/export` | Export report as Markdown |
 
 ---
 
 ## Project Structure
 
 ```
-Cyber_Hackathon/
+intelforge/
 ├── backend/
 │   ├── main.py              # FastAPI app
 │   ├── config.py            # Settings
@@ -167,7 +170,8 @@ Cyber_Hackathon/
 │   │   ├── geo.py
 │   │   └── web_scanner.py   # Subdomains, APIs, credential scan
 │   ├── ai/
-│   │   └── ollama.py        # Offline AI integration
+│   │   ├── ollama.py        # Offline AI integration
+│   │   └── local_report.py  # Fallback analysis engine
 │   └── services/
 │       └── investigation.py # Orchestration
 ├── frontend/
@@ -187,8 +191,9 @@ Cyber_Hackathon/
 |----------|---------|-------------|
 | `INTELFORGE_HOST` | `127.0.0.1` | Server host |
 | `INTELFORGE_PORT` | `8000` | Server port |
-| `INTELFORGE_OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama API URL |
+| `INTELFORGE_OLLAMA_BASE_URL` | `localhost:11434` | Ollama API address |
 | `INTELFORGE_OLLAMA_MODEL` | `llama3.2` | Default LLM model |
+| `INTELFORGE_HIBP_API_KEY` | _(empty)_ | Optional Have I Been Pwned API key |
 
 ---
 
@@ -198,7 +203,7 @@ The **Web Scanner** target type runs three defensive security collectors on a do
 
 | Collector | What it does |
 |-----------|--------------|
-| **subdomain_enum** | crt.sh + 100+ DNS prefixes; live HTTP probe on top results |
+| **subdomain_enum** | Certificate Transparency + 100+ DNS prefixes; live HTTP probe on top results |
 | **api_discovery** | Scans **main domain + up to 10 subdomains** (api.*, dev.*, live hosts); common paths, OpenAPI/Swagger parse, HTML/JS extraction; includes 401/403 protected endpoints |
 | **credential_scan** | Scans public files across multiple hosts for hardcoded secrets (masked output) |
 
@@ -212,30 +217,7 @@ The **Web Scanner** target type runs three defensive security collectors on a do
 docker compose up --build
 ```
 
-App runs at http://127.0.0.1:8000. Ollama on host: set `INTELFORGE_OLLAMA_BASE_URL=http://host.docker.internal:11434`.
-
----
-
-## Demo Video
-
-See **[DEMO.md](DEMO.md)** for a full 2–3 minute recording script.
-
----
-
-## Run Tests
-
-```bash
-pytest tests/ -v
-```
-
-For your 2–3 minute Devpost submission:
-
-1. Show the dashboard and explain the ethical OSINT purpose.
-2. Run a **domain** investigation (`github.com`).
-3. Run a **username** investigation (`torvalds`).
-4. Generate an **AI report** with Ollama.
-5. Highlight that AI runs **locally** with no cloud API.
-6. Show investigation history and JSON collector output.
+When running in Docker, point `INTELFORGE_OLLAMA_BASE_URL` to the Ollama instance on the host machine (e.g. `host.docker.internal:11434`).
 
 ---
 
