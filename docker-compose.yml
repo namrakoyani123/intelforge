@@ -1,0 +1,14 @@
+services:
+  intelforge:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - INTELFORGE_HOST=0.0.0.0
+      - INTELFORGE_PORT=8000
+      - INTELFORGE_OLLAMA_BASE_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

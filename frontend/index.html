@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntelForge — Black Hat Zone OSINT Suite</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="scanline"></div>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">IF</div>
+        <div>
+          <h1>IntelForge</h1>
+          <p>Ethical OSINT Intelligence Suite · Offline AI Ready</p>
+        </div>
+      </div>
+      <div class="status-bar">
+        <span id="api-status" class="badge badge-ok">API Online</span>
+        <span id="ollama-status" class="badge badge-warn">Checking Ollama…</span>
+        <a href="/api/docs" target="_blank" class="badge badge-ghost-link">API Docs</a>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel panel-form">
+        <h2>New Investigation</h2>
+        <p class="hint">Defensive &amp; educational use only. Public data sources only.</p>
+        <form id="investigate-form">
+          <label for="target-type">Target Type</label>
+          <select id="target-type" required>
+            <option value="web_scan">Web Scanner</option>
+            <option value="domain">Domain</option>
+            <option value="username">Username</option>
+            <option value="email">Email</option>
+            <option value="location">Location</option>
+          </select>
+
+          <label for="target-input">Target</label>
+          <input
+            id="target-input"
+            type="text"
+            placeholder="e.g. example.com (subdomains, APIs, cred scan)"
+            required
+            autocomplete="off"
+          />
+
+          <button type="submit" id="submit-btn" class="btn btn-primary">
+            <span class="btn-text">Launch Investigation</span>
+            <span class="btn-loader hidden">Scanning…</span>
+          </button>
+        </form>
+
+        <div id="scan-progress" class="scan-progress hidden">
+          <div class="progress-step active" data-step="subdomain">Subdomain Enum</div>
+          <div class="progress-step" data-step="api">API Discovery</div>
+          <div class="progress-step" data-step="cred">Credential Scan</div>
+          <div class="progress-step" data-step="done">Complete</div>
+        </div>
+
+        <div class="quick-demos">
+          <span>Quick demo:</span>
+          <button class="chip" data-type="web_scan" data-target="github.com">Scan github.com</button>
+          <button class="chip" data-type="domain" data-target="github.com">github.com</button>
+          <button class="chip" data-type="username" data-target="torvalds">torvalds</button>
+          <button class="chip" data-type="location" data-target="Black Hat USA Las Vegas">Las Vegas</button>
+        </div>
+      </section>
+
+      <section class="panel panel-history">
+        <div class="panel-header">
+          <h2>My Investigations <span id="history-count" class="history-count"></span></h2>
+          <button id="refresh-btn" class="btn btn-ghost">Refresh</button>
+        </div>
+        <p class="hint shared-hint">Private workspace — only you see your scans on this browser.</p>
+        <div id="history-list" class="history-list">
+          <p class="empty">No investigations yet.</p>
+        </div>
+      </section>
+
+      <section class="panel panel-results" id="results-panel">
+        <div class="panel-header">
+          <h2>Intelligence Results</h2>
+          <div class="btn-group">
+            <button id="generate-report-btn" class="btn btn-accent hidden">Generate Report</button>
+            <button id="export-report-btn" class="btn btn-ghost hidden">Export MD</button>
+          </div>
+        </div>
+        <div id="risk-summary" class="risk-summary hidden"></div>
+        <div id="results-meta" class="results-meta hidden"></div>
+        <div id="view-tabs" class="view-tabs hidden">
+          <button class="tab active" data-view="summary">Summary</button>
+          <button class="tab" data-view="details">Details</button>
+          <button class="tab" data-view="raw">Raw JSON</button>
+        </div>
+        <div id="results-content" class="results-content">
+          <p class="empty">Run an investigation to see OSINT collector output.</p>
+        </div>
+      </section>
+
+      <section class="panel panel-report" id="report-panel">
+        <div class="panel-header">
+          <h2>Intel Report</h2>
+          <span id="report-engine-badge" class="badge badge-warn hidden">Engine</span>
+        </div>
+        <p class="hint">Ollama when available — otherwise built-in local analysis engine.</p>
+        <div id="report-content" class="report-content">
+          <p class="empty">Generate a report after collecting intelligence.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>IntelForge v1.1 · Black Hat Zone Hackathon · Ethical OSINT for defensive security research</p>
+    </footer>
+  </div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
