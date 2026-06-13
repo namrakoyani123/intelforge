@@ -221,6 +221,31 @@ When running in Docker, point `INTELFORGE_OLLAMA_BASE_URL` to the Ollama instanc
 
 ---
 
+## Deployment
+
+IntelForge can be deployed as a Docker container on any cloud platform (Render, Railway, Fly.io, or a VPS).
+
+**Included:** `render.yaml` for one-click deploy on Render.
+
+**Cloud notes:**
+- The app listens on the platform `PORT` automatically when deployed.
+- **Ollama is optional on cloud** — the built-in local analysis engine handles AI reports when Ollama is unavailable.
+- SQLite data on free tiers may reset when the service restarts (fine for demos).
+
+**Render steps:**
+1. Push this repo to GitHub.
+2. Create a new **Web Service** on Render → connect the repo.
+3. Set runtime to **Docker** (Render reads `render.yaml` automatically).
+4. Deploy — your live URL will appear on the dashboard.
+
+**VPS / Docker (production):**
+```bash
+docker compose up --build -d
+```
+Set `INTELFORGE_HOST=0.0.0.0` in the environment.
+
+---
+
 ## License
 
 MIT License — for educational and defensive security research purposes.

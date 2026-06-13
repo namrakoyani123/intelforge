@@ -1,7 +1,9 @@
 """IntelForge configuration."""
 
+import os
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -16,6 +18,7 @@ class Settings(BaseSettings):
     app_version: str = "1.1.0"
     host: str = "127.0.0.1"
     port: int = 8000
+    reload: bool = False
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.2:1b"
     ollama_timeout: float = 120.0
@@ -33,6 +36,14 @@ class Settings(BaseSettings):
     scan_max_cred_targets: int = 60
     scan_cred_hosts: int = 5
     scan_concurrency: int = 10
+
+    @model_validator(mode="after")
+    def apply_platform_defaults(self) -> "Settings":
+        # Cloud hosts (Render, Railway, Fly.io) inject PORT.
+        if os.getenv("PORT"):
+            self.port = int(os.environ["PORT"])
+            self.host = "0.0.0.0"
+        return self
 
     class Config:
         env_prefix = "INTELFORGE_"
