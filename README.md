@@ -2,6 +2,8 @@
 
 **Ethical OSINT Intelligence Suite with Offline AI Analysis**
 
+**Live demo:** [https://intelforge-xq1l.onrender.com](https://intelforge-xq1l.onrender.com)
+
 Gather public OSINT on domains, usernames, emails, and locations — run defensive exposure scans — then generate intelligence reports with **Ollama** (fully local).
 
 > **Ethical use only.** Public data sources only. No exploitation or unauthorized access.
@@ -44,7 +46,7 @@ ollama pull llama3.2          # optional
 python run.py
 ```
 
-Open **http://127.0.0.1:8000**
+Open **http://127.0.0.1:8000** locally, or try the [live demo](https://intelforge-xq1l.onrender.com).
 
 **Windows — scans empty after code changes?**
 ```powershell
